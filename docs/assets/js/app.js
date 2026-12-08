@@ -452,14 +452,6 @@
         startGame();
       });
     });
-    $$('[data-play-link]').forEach((link) => {
-      link.addEventListener('click', (event) => {
-        if (!state.game) return;
-        event.preventDefault();
-        startGame();
-        el.stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      });
-    });
 
     el.pause.addEventListener('click', () => {
       if (!state.game) return;
