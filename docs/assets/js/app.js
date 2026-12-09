@@ -17,6 +17,40 @@
       this.master = null;
       this.ambientGain = null;
       this.started = false;
+      this.music = null;
+    }
+
+    attachMusic(src) {
+      if (this.music) return;
+      try {
+        const audio = new Audio(src);
+        audio.loop = true;
+        audio.preload = 'metadata';
+        audio.volume = 0.5;
+        audio.addEventListener('error', () => {
+          this.music = null;
+        }, { once: true });
+        this.music = audio;
+      } catch (error) {
+        this.music = null;
+      }
+    }
+
+    playMusic(restart = false) {
+      if (!this.music || !this.enabled) return;
+      if (restart) {
+        try {
+          this.music.currentTime = 0;
+        } catch (error) {
+          /* metadata not ready yet */
+        }
+      }
+      const playback = this.music.play();
+      if (playback && typeof playback.catch === 'function') playback.catch(() => {});
+    }
+
+    pauseMusic() {
+      if (this.music && !this.music.paused) this.music.pause();
     }
 
     ensure() {
@@ -103,6 +137,7 @@
 
     setEnabled(enabled) {
       this.enabled = Boolean(enabled);
+      if (this.music && !this.enabled) this.music.pause();
       if (!this.ctx) {
         if (this.enabled) this.startAmbient();
         return;
@@ -379,6 +414,8 @@
 
   function onState(stateName) {
     state.overlay = stateName;
+    if (stateName === 'playing') state.sound.playMusic();
+    else if (stateName === 'paused') state.sound.pauseMusic();
     if (stateName === 'over') {
       setOverlay('over', { data: state.gameOver });
     } else {
@@ -433,6 +470,7 @@
       return;
     }
     state.sound.startAmbient();
+    state.sound.playMusic(true);
     state.game.start();
     if (window.matchMedia('(max-width: 980px)').matches) {
       el.stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -464,7 +502,10 @@
       state.sound.setEnabled(next);
       el.mute.textContent = next ? 'Sound on' : 'Sound off';
       el.mute.setAttribute('aria-pressed', String(next));
-      if (next) state.sound.startAmbient();
+      if (next) {
+        state.sound.startAmbient();
+        if (state.overlay === 'playing' || state.overlay === 'dying') state.sound.playMusic();
+      }
     });
 
     el.fullscreen.addEventListener('click', async () => {
@@ -806,6 +847,7 @@
     initSource();
     initReels();
     wireGameControls();
+    state.sound.attachMusic('assets/game/audio/run-boy-run.mp3');
     bootGame();
   }
 

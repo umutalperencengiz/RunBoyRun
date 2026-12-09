@@ -41,9 +41,10 @@ The showcase in [`docs/`](docs) is a dependency-free Canvas 2D port served by Gi
 - paced enemy spawning instead of the original 100 ms flood of 4–20 knights,
 - pause, best-score persistence and a death animation,
 - keyboard, touch joystick and fullscreen support,
-- generated WebAudio ambience and effects in place of the licensed soundtrack.
+- the original Woodkid soundtrack, starting with each run and pausing with the game,
+- generated WebAudio ambience and effects layered underneath the music.
 
-The original 2023 source is displayed and downloadable on the site. The licensed Woodkid track is not redistributed with the web build.
+The original 2023 source is displayed and downloadable on the site. The web build streams the soundtrack from the repository and can be muted from the rail.
 
 ## Repository layout
 
@@ -66,4 +67,4 @@ Requires Python 3 with Pillow. It reads the original art in `20290321_others/PNG
 
 ## Credits
 
-Original game, code and art by Umut Alperen Cengiz. The web remaster reuses the original art pack and is published as a playable archive. The licensed Woodkid soundtrack remains in the original pygame folder and is not part of the web build.
+Original game, code and art by Umut Alperen Cengiz. The web remaster reuses the original art pack and is published as a playable archive. Soundtrack: Woodkid — “Run Boy Run”; all rights remain with the artist.
