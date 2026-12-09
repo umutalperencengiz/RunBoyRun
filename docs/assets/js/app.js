@@ -285,6 +285,22 @@
     return String(Math.max(0, value || 0)).padStart(6, '0');
   }
 
+  function roman(value) {
+    const numerals = [
+      [100, 'C'], [90, 'XC'], [50, 'L'], [40, 'XL'],
+      [10, 'X'], [9, 'IX'], [5, 'V'], [4, 'IV'], [1, 'I'],
+    ];
+    let number = Math.max(1, Math.min(99, Math.floor(value || 1)));
+    let out = '';
+    for (const [amount, numeral] of numerals) {
+      while (number >= amount) {
+        out += numeral;
+        number -= amount;
+      }
+    }
+    return out;
+  }
+
   function formatTime(seconds) {
     const total = Math.max(0, Math.floor(seconds || 0));
     return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
@@ -387,7 +403,7 @@
     state.lastHud = data;
     if (el.score) el.score.textContent = formatScore(data.score);
     if (el.best) el.best.textContent = String(data.best);
-    if (el.tier) el.tier.textContent = ['I', 'II', 'III'][data.tier - 1] || 'I';
+    if (el.tier) el.tier.textContent = roman(data.tier);
     if (el.time) el.time.textContent = formatTime(data.time);
     if (el.pause) {
       const active = state.overlay === 'playing' || state.overlay === 'paused';
@@ -397,12 +413,12 @@
 
   function onTier(tier, changed) {
     if (!changed) return;
-    const labels = { 1: 'The tree line', 2: 'The hunt begins', 3: 'No escape' };
-    const kicker = `Tier ${['I', 'II', 'III'][tier - 1]}`;
+    const info = tier && typeof tier === 'object' ? tier : { id: tier, label: '' };
+    const kicker = `Tier ${roman(info.id)}`;
     el.toast.hidden = false;
     el.toast.classList.remove('is-out');
     el.toast.querySelector('.toast-kicker').textContent = kicker;
-    el.toast.querySelector('strong').textContent = labels[tier] || '';
+    el.toast.querySelector('strong').textContent = info.label || 'The forest deepens';
     window.clearTimeout(state.tierTimer);
     state.tierTimer = window.setTimeout(() => {
       el.toast.classList.add('is-out');
@@ -455,6 +471,9 @@
     });
     try {
       await state.game.load();
+      if (new URLSearchParams(window.location.search).has('debug')) {
+        window.__RBR_GAME__ = state.game;
+      }
     } catch (error) {
       console.error(error);
       el.loading.classList.add('is-error');
@@ -847,7 +866,7 @@
     initSource();
     initReels();
     wireGameControls();
-    state.sound.attachMusic('assets/game/audio/run-boy-run.mp3');
+    state.sound.attachMusic('assets/game/audio/forest-run.mp3');
     bootGame();
   }
 

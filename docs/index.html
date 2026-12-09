@@ -156,10 +156,10 @@
     <div class="ticker" aria-hidden="true">
       <div class="ticker-track">
         <div class="ticker-group">
-          <span>+10 / second alive</span><b>◆</b><span>+20 / knight</span><b>◆</b><span>Tier II at 1,000</span><b>◆</b><span>Tier III at 2,000</span><b>◆</b><span>One hit ends the run</span><b>◆</b><span>No escape</span><b>◆</b>
+          <span>+10 / second alive</span><b>◆</b><span>+20 / knight</span><b>◆</b><span>A new tier every 1,000</span><b>◆</b><span>Harder at 2,000, 3,000, 4,000</span><b>◆</b><span>One hit ends the run</span><b>◆</b><span>No escape</span><b>◆</b>
         </div>
         <div class="ticker-group">
-          <span>+10 / second alive</span><b>◆</b><span>+20 / knight</span><b>◆</b><span>Tier II at 1,000</span><b>◆</b><span>Tier III at 2,000</span><b>◆</b><span>One hit ends the run</span><b>◆</b><span>No escape</span><b>◆</b>
+          <span>+10 / second alive</span><b>◆</b><span>+20 / knight</span><b>◆</b><span>A new tier every 1,000</span><b>◆</b><span>Harder at 2,000, 3,000, 4,000</span><b>◆</b><span>One hit ends the run</span><b>◆</b><span>No escape</span><b>◆</b>
         </div>
       </div>
     </div>
@@ -168,7 +168,7 @@
       <div class="container">
         <header class="section-head">
           <p class="kicker" data-reveal>Field notes / 01</p>
-          <h2 id="notes-title" data-reveal>One lane. Three thresholds.<br><em>No mercy.</em></h2>
+          <h2 id="notes-title" data-reveal>One lane. A new tier every 1,000.<br><em>No mercy.</em></h2>
           <p class="section-lede" data-reveal>The whole game fits in a single plane: move, line up, cast, repeat. The forest pushes left. You do not.</p>
         </header>
 
@@ -208,7 +208,7 @@
           <div class="threshold-copy">
             <p class="kicker">Difficulty curve</p>
             <h3>The forest notices you.</h3>
-            <p>At 1,000 the spawn pressure steps up. At 2,000 it stops pretending this was ever fair. The original thresholds are preserved exactly.</p>
+            <p>Every 1,000 points the forest raises the stakes: faster knights, tighter spawns, bigger packs. The original 1,000 and 2,000 beats are preserved; past 2,000 the curve keeps climbing.</p>
           </div>
           <div class="threshold-track">
             <div class="threshold-seg">
@@ -226,8 +226,14 @@
             <div class="threshold-seg">
               <span class="threshold-num">III</span>
               <strong>No escape</strong>
-              <span class="threshold-range">2,000 +</span>
-              <span class="threshold-note">10–20 knights · no quiet left</span>
+              <span class="threshold-range">2,000 — 2,999</span>
+              <span class="threshold-note">Packs of 10–20 · no quiet left</span>
+            </div>
+            <div class="threshold-seg">
+              <span class="threshold-num">IV+</span>
+              <strong>The long dark</strong>
+              <span class="threshold-range">3,000 +</span>
+              <span class="threshold-note">A new tier every 1,000 · faster, denser, endless</span>
             </div>
           </div>
         </div>
@@ -373,7 +379,7 @@
         <header class="section-head">
           <p class="kicker" data-reveal>Remaster notes / 05</p>
           <h2 id="rebuild-title" data-reveal>Same rules.<br><em>A fairer forest.</em></h2>
-          <p class="section-lede" data-reveal>This is a faithful web port, not a remake. The score economy, thresholds, arena and art are the originals. A handful of 2023 bugs were fixed so the game can actually be played.</p>
+          <p class="section-lede" data-reveal>This is a faithful web port, not a remake. The score economy, arena and art are the originals; the difficulty curve keeps the 1,000 and 2,000 beats, then keeps climbing. A handful of 2023 bugs were fixed so the game can actually be played.</p>
         </header>
 
         <div class="compare-grid">
@@ -393,10 +399,10 @@
             <h3>Canvas 2D</h3>
             <ul>
               <li>Same 900 × 800 internal arena</li>
-              <li>Same score economy and thresholds</li>
+              <li>Same score economy, endless tiers</li>
               <li>Paced spawns instead of a 100 ms flood</li>
               <li>Keyboard, touch joystick, pause, fullscreen</li>
-              <li>Original Woodkid track with synthesised effects</li>
+              <li>Original royalty-free score and effects</li>
             </ul>
           </article>
         </div>
@@ -405,12 +411,12 @@
           <article data-reveal>
             <span class="note-num">Fix 01</span>
             <h3>The spawn flood</h3>
-            <p>The 2023 loop called <code>generate_obstacles</code> every 100 ms, and each call rolled 4–10 knights. The web build keeps the same pressure tiers but paces individual spawns, so every run starts with a chance.</p>
+            <p>The 2023 loop called <code>generate_obstacles</code> every 100 ms, and each call rolled 4–10 knights. The web build keeps the original pressure beats but paces individual spawns, so every run starts with a chance — then adds a tier every 1,000 points.</p>
           </article>
           <article data-reveal style="--delay:.05s">
             <span class="note-num">Fix 02</span>
             <h3>The music</h3>
-            <p>The original loops Woodkid's “Run Boy Run” at half volume. The web build now plays that same track: it starts each run from the top, pauses with the game and resumes on the same beat. The rail's Sound button mutes it at any time.</p>
+            <p>The 2023 build looped a licensed Woodkid track. The web remaster replaces it with a score written from scratch in <code>tools/make_music.py</code>: drums, bass, pads and a plucked lead, synthesised and looped. It starts each run from the top and pauses with the game.</p>
           </article>
           <article data-reveal style="--delay:.1s">
             <span class="note-num">Fix 03</span>
@@ -464,7 +470,7 @@ python 20290321_py/main.py</code></pre>
         <span class="brand-sigil" aria-hidden="true">R</span>
         <p><strong>Run Boy Run</strong><br><span>No Escape · 2023</span></p>
       </div>
-      <p class="foot-note">Original game, code and art by Umut Alperen Cengiz. Rebuilt for the browser as a playable archive. Soundtrack: Woodkid — “Run Boy Run”; all rights remain with the artist.</p>
+      <p class="foot-note">Original game, code and art by Umut Alperen Cengiz. Rebuilt for the browser as a playable archive with an original, royalty-free score.</p>
       <nav class="foot-links" aria-label="Footer">
         <a href="#play">Play</a>
         <a href="#archive">Source</a>

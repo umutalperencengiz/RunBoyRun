@@ -15,11 +15,51 @@
   const overlaps = (a, b) =>
     a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
-  const TIERS = [
-    { id: 1, label: 'The tree line', at: 0 },
-    { id: 2, label: 'The hunt', at: 1000 },
-    { id: 3, label: 'No escape', at: 2000 },
+  const TIER_STEP = 1000;
+  const TIER_NAMES = [
+    'The tree line',
+    'The hunt',
+    'No escape',
+    'The long dark',
+    'Ashfall',
+    'The dead march',
+    'Wildfire',
+    'No dawn',
+    'The hollow',
+    'The last light',
+    'Ember storm',
+    'The end of the line',
+    'The burnt court',
+    'Iron rain',
+    'The silent chase',
+    'Cinderfield',
+    'The red horizon',
+    'Nothing left',
   ];
+
+  const tierName = (tier) => TIER_NAMES[Math.min(Math.max(1, tier), TIER_NAMES.length) - 1];
+
+  function tierConfig(tier) {
+    const t = Math.min(Math.max(1, Math.floor(tier)), 99);
+    if (t <= 3) {
+      return {
+        speed: [125, 154, 184][t - 1],
+        max: [5, 8, 11][t - 1],
+        every: [[1.25, 1.7], [0.9, 1.3], [0.68, 1.0]][t - 1],
+        batch: [[1, 1], [1, 2], [1, 2]][t - 1],
+      };
+    }
+    const extra = t - 3;
+    return {
+      speed: Math.min(184 + extra * 18, 360),
+      max: Math.min(11 + extra, 20),
+      every: [
+        Math.max(0.68 - extra * 0.045, 0.34),
+        Math.max(1.0 - extra * 0.05, 0.52),
+      ],
+      batch: [extra >= 4 ? 2 : 1, Math.min(2 + Math.floor(extra / 3), 4)],
+    };
+  }
 
   const SHEETS = {
     bg: { src: 'assets/game/bg-forest.jpg', frame: 0, frames: 1 },
@@ -65,6 +105,7 @@
       this.tier = 1;
       this.hudClock = 0;
       this.spawnClock = 0;
+      this.spawnDelay = 1.25;
       this.fireClock = 0;
       this.attackClock = 0;
       this.deathClock = 0;
@@ -154,6 +195,7 @@
       this.kills = 0;
       this.tier = 1;
       this.spawnClock = 0;
+      this.spawnDelay = rand(1.25, 1.7);
       this.fireClock = 0;
       this.emitHud(true);
     }
@@ -175,6 +217,7 @@
       this.kills = 0;
       this.tier = 1;
       this.spawnClock = 0;
+      this.spawnDelay = rand(1.25, 1.7);
       this.fireClock = 0;
       this.attackClock = 0;
       this.deathClock = 0;
@@ -186,7 +229,7 @@
       this.spawnEnemy(W - 72, 636);
       this.emitHud(true);
       this.hooks.onState?.('playing');
-      this.hooks.onTier?.(TIERS[0], false);
+      this.hooks.onTier?.({ id: 1, label: tierName(1) }, false);
       this.hooks.onEvent?.('start');
     }
 
@@ -394,16 +437,14 @@
         score: this.score,
         best: Math.max(this.best, this.score),
         tier: this.tier,
-        tierLabel: TIERS[this.tier - 1].label,
+        tierLabel: tierName(this.tier),
         kills: this.kills,
         time: Math.floor(this.timeAlive),
       });
     }
 
     tierForScore(score) {
-      if (score >= 2000) return 3;
-      if (score >= 1000) return 2;
-      return 1;
+      return Math.min(99, Math.floor(score / TIER_STEP) + 1);
     }
 
     frame(now) {
@@ -418,11 +459,11 @@
       const tier = this.tierForScore(this.score);
       if (tier !== this.tier) {
         this.tier = tier;
-        this.hooks.onTier?.(TIERS[tier - 1], true);
+        this.hooks.onTier?.({ id: tier, label: tierName(tier) }, true);
         this.hooks.onEvent?.('tier');
       }
 
-      const speed = this.state === 'idle' ? 72 : 180 + (this.tier - 1) * 22;
+      const speed = this.state === 'idle' ? 72 : Math.min(180 + (this.tier - 1) * 22, 360);
       this.bgOffset = (this.bgOffset + speed * dt) % this.bgWidth;
       this.player.anim += dt;
       this.updateEmbers(dt);
@@ -497,9 +538,7 @@
     }
 
     updateEnemies(dt) {
-      const config = {
-        speed: [125, 154, 184][this.tier - 1],
-      };
+      const config = tierConfig(this.tier);
 
       for (const enemy of this.enemies) {
         enemy.anim += dt;
@@ -516,15 +555,12 @@
     }
 
     updateSpawning(dt) {
-      const config = [
-        { max: 5, every: [1.25, 1.7], batch: [1, 1] },
-        { max: 8, every: [0.9, 1.3], batch: [1, 2] },
-        { max: 11, every: [0.68, 1.0], batch: [1, 2] },
-      ][this.tier - 1];
+      const config = tierConfig(this.tier);
       this.spawnClock += dt;
       const alive = this.enemies.filter((enemy) => !enemy.dying).length;
-      if (this.spawnClock < config.every[0] || alive >= config.max) return;
+      if (this.spawnClock < this.spawnDelay || alive >= config.max) return;
       this.spawnClock = 0;
+      this.spawnDelay = rand(config.every[0], config.every[1]);
       const batch = randInt(config.batch[0], config.batch[1]);
       for (let index = 0; index < batch && alive + index < config.max; index += 1) {
         this.spawnEnemy(W + rand(30, 170), rand(322, 682));
@@ -789,5 +825,10 @@
 
   window.RunBoyRun = RunBoyRun;
   window.RBR_SHEETS = SHEETS;
-  window.RBR_TIERS = TIERS;
+  window.RBR_TIERS = {
+    step: TIER_STEP,
+    names: TIER_NAMES,
+    config: tierConfig,
+    forScore: (score) => Math.min(99, Math.floor(score / TIER_STEP) + 1),
+  };
 })();

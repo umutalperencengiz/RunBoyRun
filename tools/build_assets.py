@@ -5,7 +5,9 @@ Run from anywhere:
     python tools/build_assets.py
 
 Everything in ``docs/assets`` is generated; edit this file instead of the
-compiled sprite sheets, thumbnails or source bundle.
+compiled sprite sheets, thumbnails or source bundle. The soundtrack is made
+separately by ``tools/make_music.py`` because it needs numpy, scipy, soundfile
+and ffmpeg.
 """
 
 from __future__ import annotations
@@ -24,7 +26,6 @@ DOCS = os.path.join(ROOT, "docs")
 GAME = os.path.join(DOCS, "assets", "game")
 SPRITES = os.path.join(GAME, "sprites")
 CAST = os.path.join(GAME, "cast")
-AUDIO = os.path.join(GAME, "audio")
 IMAGES = os.path.join(DOCS, "assets", "img")
 SCENES = os.path.join(IMAGES, "scenes")
 FILES = os.path.join(DOCS, "assets", "files")
@@ -34,7 +35,7 @@ DATA = os.path.join(DOCS, "assets", "data")
 PNG = os.path.join(SRC, "PNG")
 DISPLAY_FONT = os.path.join(PNG, "Game Over.otf")
 
-for folder in (SPRITES, CAST, AUDIO, IMAGES, SCENES, FILES, PY_FILES, FONT, DATA):
+for folder in (SPRITES, CAST, IMAGES, SCENES, FILES, PY_FILES, FONT, DATA):
     os.makedirs(folder, exist_ok=True)
 
 
@@ -134,12 +135,6 @@ print("Font")
 font_path = os.path.join(FONT, "game-over.otf")
 shutil.copy2(DISPLAY_FONT, font_path)
 report("game-over.otf", font_path)
-
-print("Soundtrack")
-music_source = os.path.join(SRC, "Woodkid - Run Boy Run (Official HD Video).mp3")
-music_target = os.path.join(AUDIO, "run-boy-run.mp3")
-shutil.copy2(music_source, music_target)
-report("run-boy-run.mp3", music_target)
 
 print("Source files")
 py_names = sorted(name for name in os.listdir(PY) if name.endswith(".py"))

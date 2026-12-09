@@ -19,7 +19,7 @@ One mage at the edge of a scrolling forest. Knights keep arriving from the tree 
 - Kill a knight: **+20 score**.
 - Hit a helmet and the fire clangs off — no kill, no points.
 - One collision ends the run.
-- Difficulty steps up at **1,000** and **2,000** points, exactly as in the original.
+- Difficulty steps up **every 1,000 points**; the original 1,000 and 2,000 beats are preserved, then the curve keeps climbing.
 
 ## The original game (2023)
 
@@ -36,15 +36,15 @@ The game loads its art and audio with paths relative to the repository root, so 
 
 ## The browser remaster
 
-The showcase in [`docs/`](docs) is a dependency-free Canvas 2D port served by GitHub Pages. It keeps the original 900 × 800 arena, sprites, backgrounds, scoring, thresholds and one-hit death, and adds:
+The showcase in [`docs/`](docs) is a dependency-free Canvas 2D port served by GitHub Pages. It keeps the original 900 × 800 arena, sprites, backgrounds, scoring, the 1,000 and 2,000 difficulty beats and one-hit death, then keeps raising the difficulty every 1,000 points. It adds:
 
 - paced enemy spawning instead of the original 100 ms flood of 4–20 knights,
 - pause, best-score persistence and a death animation,
 - keyboard, touch joystick and fullscreen support,
-- the original Woodkid soundtrack, starting with each run and pausing with the game,
-- generated WebAudio ambience and effects layered underneath the music.
+- an original, royalty-free score that starts with each run and pauses with the game,
+- generated WebAudio effects layered underneath the music.
 
-The original 2023 source is displayed and downloadable on the site. The web build streams the soundtrack from the repository and can be muted from the rail.
+The original 2023 source is displayed and downloadable on the site. The web build ships the soundtrack at [`docs/assets/game/audio/forest-run.mp3`](docs/assets/game/audio/forest-run.mp3) and can be muted from the rail.
 
 ## Repository layout
 
@@ -53,8 +53,10 @@ The original 2023 source is displayed and downloadable on the site. The web buil
 20290321_others/      original art pack and readme
 docs/                 GitHub Pages showcase (playable game)
 docs/assets/js/       canvas game engine and page behaviour
+docs/assets/game/audio/ original royalty-free soundtrack
 docs/assets/data/     generated source archive for the code viewer
 tools/build_assets.py regenerates sprites, scenes, covers and the source bundle
+tools/make_music.py   composes and encodes the soundtrack
 ```
 
 ## Rebuilding the web assets
@@ -65,6 +67,14 @@ python tools/build_assets.py
 
 Requires Python 3 with Pillow. It reads the original art in `20290321_others/PNG` and writes the sprite sheets, scene previews, cast portraits, social cover, fonts and source bundle used by `docs/`.
 
+The soundtrack is regenerated separately:
+
+```bash
+python tools/make_music.py
+```
+
+Requires numpy, scipy, soundfile and ffmpeg. The composition is original and uses no samples, so it is royalty-free.
+
 ## Credits
 
-Original game, code and art by Umut Alperen Cengiz. The web remaster reuses the original art pack and is published as a playable archive. Soundtrack: Woodkid — “Run Boy Run”; all rights remain with the artist.
+Original game, code and art by Umut Alperen Cengiz. The web remaster reuses the original art pack and is published as a playable archive. The soundtrack is an original composition generated for this build.

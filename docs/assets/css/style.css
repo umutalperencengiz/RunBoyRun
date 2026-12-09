@@ -1300,7 +1300,7 @@ code {
 
 .threshold-track {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-self: end;
   border-top: 1px solid var(--line-strong);
 }
